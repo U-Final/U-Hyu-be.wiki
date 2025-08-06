@@ -23,4 +23,4 @@ Wiki 문서는 계속 업데이트됩니다~
 
 ### 통계 기능 관련
 
-- [📊 통계 테이블 분리]
+- [📊 통계 테이블 분리](https://github.com/U-Final/U-Hyu-be/wiki/%ED%86%B5%EA%B3%84-%ED%85%8C%EC%9D%B4%EB%B8%94-%EC%B6%94%EA%B0%80-%EB%B0%8F-%EC%BF%BC%EB%A6%AC-%EA%B0%9C%EC%84%A0)
