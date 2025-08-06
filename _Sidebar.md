@@ -1,0 +1,1 @@
+[팀 컨벤션](https://github.com/U-Final/U-Hyu-be/wiki/Team-Convention)
