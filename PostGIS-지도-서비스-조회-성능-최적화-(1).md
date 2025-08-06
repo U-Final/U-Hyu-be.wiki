@@ -18,7 +18,9 @@
 <h1>2. 기존 방식의 문제점</h1>
 <br></br>
 <h2>2-1. 최초  <code>ST_DWithin + ST_Transform</code> 방식</h2>
-<pre><code class="language-java">private Predicate withinRadius(double lat, double lon, double radius) {
+
+```java
+private Predicate withinRadius(double lat, double lon, double radius) {
     return Expressions.booleanTemplate(
             &quot;cast(ST_DWithin(&quot; +
                     &quot;ST_Transform({0}, 3857), &quot; +
@@ -27,7 +29,7 @@
             store.geom, lon, lat, radius
     );
 }
-</code></pre>
+```
 <ol>
 <li>4326(위도/경도) 좌표계로 저장되어있는 store 정보를 미터(m) 단위로 반경 검색을 실시하고 있음.
 <ul>
@@ -62,13 +64,15 @@
 
 <br></br>
 <h2>2-2. ST_DistanceSphere 방식</h2>
-<pre><code class="language-java">private Predicate withinRadius(double lat, double lon, double radius) {
+
+```java
+private Predicate withinRadius(double lat, double lon, double radius) {
     return Expressions.booleanTemplate(
             &quot;ST_DistanceSphere({0}, ST_SetSRID(ST_MakePoint({1}, {2}), 4326)) &lt;= {3}&quot;,
             store.geom, lon, lat, radius
     );
 }
-</code></pre>
+```
 <ul>
 <li>ST_Disphere를 통해서 4325 좌표계 변환은 필요하지 않음</li>
 </ul>
@@ -103,7 +107,9 @@
 <h1>3. 성능 최적화</h1>
 <br></br>
 <h3>방법 1. 반경 조회 방식 수정</h3>
-<pre><code class="language-java">private Predicate withinRadius(double lat, double lon, double radiusInMeters) {
+
+```java
+private Predicate withinRadius(double lat, double lon, double radiusInMeters) {
         
         // 미터(m) 단위의 radiusMeters를 degree(각도) 단위로 변환
         double radiusInDegrees = radiusInMeters / (111_320.0 * Math.cos(Math.toRadians(lat)));
@@ -113,7 +119,7 @@
                 store.geom, lon, lat, radiusInDegrees
         );
     }
-</code></pre>
+```
 <ul>
 <li>기존의 미터(m) 단위인 radius에 맞추기 위해서 ST_Transform 사용이 아닌 radius를 4326 좌표게로 변환.
 <ul>
@@ -125,8 +131,11 @@
 <br></br>
 
 <h3>방법 2. GiST 인덱스 사용</h3>
-<pre><code class="language-sql">CREATE INDEX idx_store_geom ON store USING GIST (geom);
-</code></pre>
+
+```java
+CREATE INDEX idx_store_geom ON store USING GIST (geom);
+```
+
 <ul>
 <li>방법1과 같이 쿼리를 수정하게 되면 <code>ST_DWithin(geon, …)</code> 구조가 인덱스 사용이 가능한 형태임.
 <ul>
