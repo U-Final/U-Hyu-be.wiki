@@ -1,22 +1,58 @@
-<h1><strong>1. 개요 (Introduction)</strong></h1>
-<h2><strong>1-1.💡 추천 시스템 도입 배경</strong></h2>
-<p>U-Hyu 프로젝트는 다양한 제휴 브랜드 혜택을 사용자 맞춤형으로 추천하는 멤버십 기반 서비스입니다. 초기에는 정적인 온보딩 데이터(사용자가 입력한 방문 브랜드, 관심 브랜드 데이터)만을 활용해 추천을 구성했으나, 사용자가 서비스를 이용하면서 사용자 행동(방문 이력, 즐겨찾기, 행동 로그 등) 데이터가 축적되고 이를 활용한 개인화 추천의 필요성이 부각되었습니다. 따라서 사용자 특성을 반영한 <strong>정교한 추천 모델 도입</strong>은 사용자 경험을 개선하고, 비즈니스 KPI(혜택 사용률, 혜택 정보 제공 등)를 향상시키고자 하였습니다.</p>
-<h2><strong>1-2. 🚨 기존 문제점 및 해결 필요성</strong></h2>
-<ul>
-<li>온보딩 선택만으로는 사용자 취향을 충분히 파악하기 어려움</li>
-<li>정적인 추천 방식은 <strong>사용자 변화나 컨텍스트</strong>를 반영하지 못함</li>
-<li>모든 사용자에게 동일한 브랜드 추천이 이루어지며 <strong>차별화된 경험 부족</strong></li>
-<li>Cold Start 사용자나 신규 브랜드에 대한 대응 전략 부재</li>
-</ul>
-<p>이러한 문제를 해결하기 위해, 협업 필터링과 콘텐츠 기반 필터링을 모두 통합할 수 있는 <strong>LightFM 알고리즘</strong>을 도입하였고, 실시간 요청 대응을 위한 FastAPI 서버와 주기적인 전처리 배치를 위한 Python 기반 파이프라인을 함께 설계하였습니다.</p>
-<hr>
-<h1>2. 알고리즘 선정 배경</h1>
-<h2><strong>2-1. LightFM 이란?</strong></h2>
-<ul>
-<li><strong>LightFM</strong>은 사용자와 아이템 간의 상호작용(interaction)을 학습하여 추천을 수행하는 <strong>하이브리드 추천 시스템 알고리즘</strong></li>
-<li>Matrix Factorization(사용자-아이템 상호작용 행렬) 기반 및 <strong>협업 필터링(CF) + 콘텐츠 기반 추천(Content-based)</strong> 방식을 모두 지원하는 것이 특징</li>
-</ul>
-<h3><strong>🔧 핵심 개념</strong></h3>
+# **1. 추천 시스템 도입 배경**
+
+- 제휴처 정보를 잘 모르는 유저들에게 개인 맞춤 브랜드 추천하고자 도입
+- 사용자 데이터를 활용하여 개인화된 추천을 제공하고, 더 나은 사용자 경험을 실현하기 위해 도입
+
+---
+
+# 2. 알고리즘 선정 이유
+
+## **2-1. LightFM 이란?**
+
+- LightFM은 사용자와 아이템 간의 상호작용(interaction)을 학습하여 추천을 수행하는 하이브리드 추천 시스템 알고리즘
+- Matrix Factorization(사용자-아이템 상호작용 행렬) 기반 및 협업 필터링(CF) + 콘텐츠 기반 추천(Content-based) 방식을 모두 지원하는 것이 특징
+    - Collaborative Filtering (CF):
+        
+        비슷한 행동을 한 다른 사용자들은 무엇을 좋아했는가?”를 기준으로 추천
+        
+    - Content-based Filtering (CB):
+        
+        사용자의 관심사나 브랜드의 속성(예: 카테고리, 온라인/오프라인 여부 등)을 분석해 추천
+        
+    - Hybrid 구조 (LightFM) = CF + CB:
+        
+        사용자 행동 데이터(CF)와 브랜드/사용자의 특징 정보(CB)를 한 번에 학습해, 더 정확하고 다양한 추천을 제공
+        
+<br>
+
+## 2-2. **U-Hyu 프로젝트에 LightFM이 적합한 이유**
+
+1.  **다양한 추천 요소 통합 가능**
+    - 다양한 유저 및 브랜드 데이터를 user_feature, item_feature, interactions 형태로 모델에 통합할 수 있으며, LightFM은 이러한 하이브리드 구조를 지원
+2.  **Cold Start 유연 대응**
+    - 신규 유저: 온보딩 정보 기반 user_feature 생성
+    - 신규 브랜드: 브랜드 카테고리, 등급, 스토어 유형 등을 기반으로 item_feature 구성
+    → 브랜드 이용 이력이 없어도 콘텐츠 기반 feature로 추천에 포함될 수 있음
+3.  **빠르고 가벼운 모델**
+    - 학습 속도가 빠르며 파라미터 수가 많지 않아 배치 및 실시간 재추천에 적합
+    - Pandas, Numpy, SQLAlchemy 등 Python 기반 데이터 파이프라인과의 연동 용이
+
+<br>
+
+## 2-3. 별도의 컨텐츠 기반 필터링 + 협업 필터링을 사용하지 않고 LightFM을 사용한 이유
+
+1. **하나의 통합 모델로 협업 + 콘텐츠 기반 동시 학습**
+    - CF와 CB를 따로 만들면 각각 별도의 모델, 파이프라인, 학습 로직이 필요
+    - LightFM은 interaction 데이터 + 콘텐츠 feature를 같은 latent space에서 통합 학습 가능
+2. **내부적으로 비중 조절 가능 (유연한 구조)**
+    - 별도 모델일 때처럼 각각 직접 가중치를 줄 수 없지만, 라이브러리가 제공하는 기능으로 간접 제어 가능
+3. **추천 품질과 일관성 측면에서도 유리**
+    - CF와 CB를 따로 두었을 때 발생할 수 있는 충돌 문제 해결하고 일관성 있는 추천 점수 제공 가능
+
+---
+
+<h1>3. 데이터셋</h1>
+<h2><strong>3-1. LightFM의 구성 요소</strong></h2>
 
 구성 요소 | 설명
 -- | --
@@ -24,202 +60,166 @@ Interaction Matrix | 사용자-아이템 간의 implicit/explicit 피드백 (예
 User Features | 사용자의 선호도, 관심사, 프로필 정보(성별, 나이 등) 등
 Item Features | 아이템의 카테고리 등
 
+<br>
 
-<p>LightFM은 이 모든 요소를 <strong>하나의 잠재 공간(latent space)</strong> 에서 학습하여 다음을 예측합니다.</p>
-<p>→ 사용자가 특정 아이템(브랜드)을 얼마나 선호할 것인가 (예측 score)</p>
-<h2>2-2. 알고리즘 선정 이유</h2>
-<h3>2-2-1. 별도의 컨텐츠 기반 필터링 + 협업 필터링을 사용하지 않고 LightFM을 사용한 이유</h3>
-<ol>
-<li>
-<p>하나의 통합 모델로 협업 + 콘텐츠 기반 동시 학습</p>
 <ul>
-<li>CF와 CB를 따로 만들면 각각 별도의 모델, 파이프라인, 학습 로직이 필요</li>
-<li>LightFM은 interaction 데이터 + 콘텐츠 feature를 <strong>같은 latent space</strong>에서 통합 학습 가능</li>
+<li>사용자 행동 로그(Interaction), 사용자 프로필 및 관심 정보(User Features), 브랜드 속성(Item Features)를 조합하여 하이브리드 추천 학습을 수행</li>
 </ul>
-</li>
-<li>
-<p>운영 효율성 (개발/배포/모니터링 간결화)</p>
-<ul>
-<li>하나의 모델로 두 방식의 장점을 얻을 수 있음</li>
-<li>API 응답 일관성, 배포/모니터링 간단</li>
-<li>모델 유지보수 복잡도 ↓</li>
-</ul>
-</li>
-<li>
-<p>내부적으로 비중 조절 가능 (유연한 구조)</p>
-<ul>
-<li>
-<p>별도 모델처럼 직접 α·β 가중치를 주지는 않지만,</p>
-<ul>
-<li>interaction weight</li>
-<li>feature sparsity</li>
-<li>loss function</li>
-</ul>
-<p>등의 방식으로 협업/콘텐츠 기반 영향력을 <strong>간접 제어 가능</strong></p>
-</li>
-</ul>
-</li>
-<li>
-<p>추천 품질과 일관성 측면에서도 유리</p>
-</li>
-</ol>
-<ul>
-<li>CF와 CB를 따로 두면 서로 <strong>충돌</strong>하거나 일관성 없는 추천 결과가 발생할 수 있음</li>
-<li>LightFM은 동일한 latent space에서 계산되므로 일관성 있는 추천 점수 제공 가능</li>
-</ul>
-<h3>2-2-2. <strong>U-Hyu 프로젝트에 LightFM이 적합한 이유</strong></h3>
-<p>🔹 1. 다양한 추천 요소 통합 필요</p>
-<p>다양한 데이터 소스를 user_feature, item_feature, interactions 형태로 모델에 통합할 수 있으며, LightFM은 이러한 하이브리드 구조를 지원</p>
-<ul>
-<li>user_feature : 사용자 온보딩 정보 (관심 브랜드, 최근 방문 브랜드), 즐겨찾기 브랜드 정보, 앱 이용하면서 방문한 브랜드</li>
-<li>item_feature : 브랜드 카테고리, 온/오프라인</li>
-<li>iteractions : action_logs (지도 마커 클릭, 필터링 클릭)</li>
-</ul>
-<p>🔹 2. Cold Start 유연 대응</p>
-<ul>
-<li>신규 유저: 온보딩 정보 기반 user_feature 생성</li>
-<li>신규 브랜드: 브랜드 카테고리, 등급, 스토어 유형 등을 기반으로 item_feature 구성
-→ 브랜드 이용 이력이 없어도 콘텐츠 기반 feature로 추천에 포함될 수 있음</li>
-</ul>
-<p>🔹3. EXCLUDE 브랜드 필터링과의 궁합</p>
-<ul>
-<li>LightFM은 단순히 user_id × brand_id 매트릭스를 학습하기 때문에, 추천 전후 또는 학습 전 <strong>데이터 필터링만으로 제외 가능</strong></li>
-<li>복잡한 모델 내부 로직 변경 없이 interaction_df나 brand_df 수준에서 처리 가능</li>
-</ul>
-<p><strong>🔹</strong>4. 빠르고 가벼운 모델</p>
-<ul>
-<li>학습 속도가 빠르며 파라미터 수가 많지 않아 <strong>배치 및 실시간 재추천에 적합</strong></li>
-<li>Pandas, Numpy, SQLAlchemy 등 Python 기반 데이터 파이프라인과의 연동이 쉬움</li>
-</ul>
-<p>👉 U-Hyu와 같은 멀티 소스 기반의 개인화 추천 서비스에는 LightFM 은 적합하다고 판단!</p>
-<!-- notionvc: e5a76d74-5b33-48f4-8078-0050d46b03b6 -->
-
-<hr>
-<h1>3. Dataset</h1>
-<ul>
-<li>사용자 정보 (user_features)
-<ul>
-<li>성별</li>
-<li>나이대</li>
-<li>사용자 북마크 브랜드</li>
-<li>사용자 “방문” 브랜드</li>
-<li>사용자 “관심” 브랜드</li>
-<li>사용자가 “싫어요” 브랜드 제외</li>
-</ul>
-</li>
-<li>브랜드 정보 (item_features)
-<ul>
-<li>카테고리</li>
-<li>온라인 / 오프라인</li>
-</ul>
-</li>
-<li>action_logs (interactions)
-<ul>
-<li>지도 마커(매장) 클릭</li>
-<li>카테고리 필터 클릭</li>
-</ul>
-</li>
-</ul>
-<h2>3-1. 데이터 수<strong>집 방식</strong></h2>
-<p>U-Hyu 추천 시스템은 다양한 사용자 행동 및 제휴처 메타데이터를 통합하여 <strong>개인화 추천</strong>을 제공합니다. 아래는 해당 데이터를 어떻게 수집하고 추천에 활용하는지에 대한 설명입니다.</p>
-<h3><strong>1️⃣ 사용자 정보 수집</strong></h3>
-
-항목 | 수집 방법
--- | --
-성별 | 온보딩 페이지에서 직접 입력
-나이대 | 사용자가 입력한 성별 기반 외부 추론 로직으로 계산
-관심 브랜드 | 온보딩 페이지에서 직접 선택 (최대 14개)
-방문 브랜드 | 온보딩에서 직접 선택 (최대 14개) + 매장 내 바코드 스캔을 통한 방문 인증- 매장 상세 페이지 진입 등을 통해 간접 확인
-  | 추천 화면에서 “싫어요” 버튼을 통해 수집
-즐겨찾기한 매장 | 사용자가 북마크한 매장 정보를 기록
-제외 브랜드(싫어요) | 사용자가 추천된 브랜드에 대해 “싫어요”를 누를 경우 해당 브랜드는 향후 추천 대상에서 완전히 제외됩니다. ※ 단순 가중치 감소가 아닌 싫어요를 한 브랜드에 대해 더 이상 노출되지 않도록, 하드 필터링 방식 적용
-
-
-<pre><code>INSERT INTO recommendation (user_id, brand_id, score, rank, created_at)
-VALUES (:user_id, :brand_id, :score, :rank, :created_at)
+<pre><code>1. 사용자 정보 (user_features)
+    - 성별
+    - 나이대
+    - 사용자 즐겨찾기 브랜드
+    - 사용자 “방문” 브랜드
+    - 사용자 “관심” 브랜드
+    - 사용자가 “싫어요” 브랜드 제외
+2. 브랜드 정보 (item_features)
+    - 카테고리
+    - 온라인 / 오프라인
+3. action_logs (interactions)
+    - 지도 마커(매장) 클릭
+    - 카테고리 필터 클릭
 </code></pre>
-<ol>
-<li><strong>Spring 서버 → 사용자 응답</strong></li>
-</ol>
-<ul>
-<li>Spring Boot API에서 로그인한 사용자 ID 기반으로 RDS의 recommendation 테이블을 조회</li>
-<li>score, rank, brand_id 정보를 응답 DTO로 가공하여 프론트엔드에 전달</li>
-</ul>
-<pre><code>@GetMapping(&quot;/recommendation&quot;)
-public RecommendationRes getRecommendation(@AuthenticatedUser User user) {
-    List&lt;Recommendation&gt; recommendations = recommendationRepository.findTopNByUserIdOrderByRank(user.getId());
-    return RecommendationRes.from(recommendations);
-}
-</code></pre>
-<h3><strong>✅ 장점</strong></h3>
-<ul>
-<li>모델 학습과 추천 계산은 Python에서 수행 (배치 or 실시간)</li>
-<li>서비스 API는 Spring에서 제공 (FastAPI와 분리된 마이크로서비스 구조)</li>
-<li>유저 요청 시 실시간으로 DB에서 결과 조회 → 응답 속도 빠름</li>
-<li>추후 평가 지표 계산, A/B 테스트 등을 위해 추천 score 보존 가능</li>
-</ul>
-<hr>
-<h2><strong>✅ 전체 추천 프로세스 요약</strong></h2>
-<pre><code>유저 행동 데이터 수집
-    ↓
-데이터 전처리 및 가중치 적용
-    ↓
-LightFM 모델 학습
-    ↓
-모델을 통한 추천 score 계산
-    ↓
-Top-K 브랜드 추출
-    ↓
-DB 저장 (user_id, brand_id, score, rank)
-    ↓
-Spring 서버에서 조회하여 프론트에 전달
-</code></pre>
-<!-- notionvc: 0576f677-4070-452a-8dd1-e0f8172ff11c -->
 
-<h1>5. 예외 <strong>처리 및 기술적 차별성</strong></h1>
-<h3><strong>5-1. 사용자 의견 반영: Exclude 기능</strong></h3>
+<br>
+
+<h2>3-2. 데이터 수집 방식</h2>
+<h3><strong>1. 사용자 정보 수집 - User Feature 구성</strong></h3>
+<img width="850" height="380" alt="Image" src="https://github.com/user-attachments/assets/5ac1e413-80d7-4ef7-b9cf-a933e1f0f0e1" />
+<img width="420" height="400" alt="Image" src="https://github.com/user-attachments/assets/b09328a8-2a69-4fb7-87f4-e570b5d7a06c" />
+
+
+항목 | 수집 방법 | 테이블명
+-- | -- | --
+성별, 나이, 연령대 | 온보딩 페이지에서 직접 입력 | user
+방문 브랜드 | 바코드 사용 여부로 수집 | history
+즐겨찾기한 매장 | 사용자가 즐겨찾기한 매장 정보를 기록 | bookmark
+관심 브랜드 | 온보딩 페이지에서 직접 선택 (최대 14개) | recommendation_base_data
+제외 브랜드 (싫어요) | 사용자가 추천된 브랜드에 대해 “싫어요”를 누른 브랜드 | recommendation_base_data
+
+<br>
+
+<h3><strong>2. 브랜드 메타데이터 수집 - Item Feature 구성</strong></h3>
+<img width="500" height="400" alt="Image" src="https://github.com/user-attachments/assets/3b6698cf-4ade-48a4-a98d-a8c88dcd7116" />
+
+항목 | 출처 | 테이블명
+-- | -- | --
+브랜드 카테고리 | 유플러스 제휴처 등록 정보 기반 | categories
+온/오프라인 구분 | 제휴처에서 제공하는 정보 기반으로 수동 분류 | brands
+
+<br>
+
+<h3><strong>3. 사용자 행동 로그 기반 수집 - Interaction Matrix 구성</strong></h3>
+<img width="380" height="230" alt="Image" src="https://github.com/user-attachments/assets/192db725-a83e-4efc-ba2d-98da859654b6" />
+
+항목 | 수집 방법 | 테이블명
+-- | -- | --
+지도 마커 클릭 | 메인 지도 화면에서 사용자가 클릭한 매장 정보 기록 | action_logs
+카테고리 필터 사용 | 사용자가 선택한 카테고리 필터 정보를 저장 | action_logs
+
+<br>
+
+<h2>3-3. <strong>수집 데이터 및 추천 시스템 활용 방식</strong></h2>
+<p><strong>1. User Feature (사용자 특성)</strong></p>
+<p>사용자에 대한 정적/동적 정보를 기반으로 Cold-start 문제를 완화하고, 개인화된 추천 제공</p>
+<p><strong>2. Item Feature (브랜드 특성)</strong></p>
+<p>브랜드에 대한 메타데이터를 기반으로 콘텐츠 기반 추천 요소 학습</p>
+<p><strong>3. Interaction (행동 로그)</strong></p>
+<p>사용자의 실시간 행동 데이터를 바탕으로 협업 필터링 요소를 강화</p>
+
+---
+
+<h1>4. 추천 알고리즘 설계</h1>
+<h2><strong>4-1. 사용자 행동 기반의 user_feature 가중치 설정</strong></h2>
+<h3><strong>1. 사용자 특성에 가중치 부여</strong></h3>
+
+Feature 종류 | Prefix 예시 | 가중치 | 최대 개수 | 설명
+-- | -- | -- | -- | --
+관심 브랜드 | interest_브랜드ID | ×3 | 최대 5개 | 온보딩에서 사용자가 선택한 관심 브랜드
+최근 방문 브랜드 | recent_브랜드ID | ×2 | 최대 5개 | 사용자의 실제 방문 브랜드
+북마크 브랜드 | bookmark_브랜드ID | ×1 | 최대 5개 | 사용자가 북마크한 브랜드
+
 <ul>
-<li>사용자가 추천된 브랜드에 대해 <strong>“싫어요” 버튼을 누르면</strong>, 해당 브랜드는 recommendation_base_data 테이블에 EXCLUDE 상태로 저장됩니다.</li>
-<li>이후 해당 유저에 대해 추천 알고리즘이 실행될 때, <strong>해당 브랜드는 학습 및 예측 대상에서 완전히 제외</strong>됩니다.</li>
-<li>이는 단순히 가중치를 낮추는 방식이 아닌, <strong>추천 대상 자체에서 제거</strong>하는 방식으로, 사용자에게 더 이상 추천받고 싶지 않은 브랜드가 <strong>다시 추천되는 문제를 원천적으로 차단</strong>합니다.</li>
-<li><strong>멘토님의 피드백을 바탕으로 기능을 개선</strong>하였으며, 특히 <strong>사용자의 의견을 실시간으로 반영</strong>하여 브랜드 재추천이 이루어지는 점이 핵심입니다.</li>
-<li>복잡한 모델 구조를 수정하지 않고도, 데이터 차원에서 유연하게 제어할 수 있어 <strong>운영 효율성과 시스템 안정성을 동시에 확보</strong>할 수 있습니다.</li>
+<li>관심 &gt; 방문 &gt; 북마크 브랜드 순으로 추천 시스템에 영향력 부여를 목표로 가중치 차등 적용</li>
+<li>사용자별로 저장된 브랜드 수가 다르므로, 최대 개수 지정</li>
 </ul>
-<h3><strong>5-2. 가중치 설정: 행동 기반 중요도 반영</strong></h3>
+
+<br>
+
+<h3><strong>2. 유저 특성에 추가 카테고리 피처 생성</strong></h3>
+<p>사용자가 가진 브랜드들(관심, 방문, 북마크)에 해당하는 <strong>카테고리 ID</strong>들을 추출하여 가중치 부여</p>
+
+Feature 종류 | Prefix 예시 | 가중치
+-- | -- | --
+선호 카테고리 | cat_카테고리ID | ×2
+
+<br>
+
+<h2>4-2. <strong>사용자 행동 로그 기반의 interactions 가중치 설정 및 Dummy 데이터 보완</strong></h2>
+<h3><strong>1. 실제 행동 기반 상호작용 (interaction_df)</strong></h3>
 <ul>
-<li>LightFM은 sample_weight 인자를 통해 <strong>사용자 행동의 강도(선호도)를 가중치로 학습</strong>에 반영할 수 있습니다.</li>
-<li>이 기능을 적극 활용하여, <strong>명시적 행동은 높은 가중치</strong>, <strong>탐색성 행동은 낮은 가중치</strong>로 구분하여 설계하였습니다.</li>
+<li>실제 서비스 내에서 지도 마커 클릭, 카테고리 필터 사용 등의 수집된 <strong>사용자 행동</strong>을 사용 빈도 또는 중요도를 기반으로 <strong>weight</strong> 부여</li>
+</ul>
+
+<br>
+
+<h3><strong>2. 행동 로그가 없는 사용자 (dummy_interactions)</strong></h3>
+<ul>
+<li>행동 로그가 없는 사용자는 dummy_interactions를 통해 유저 온보딩 정보를 기반으로 구성</li>
+<li>아무 데이터도 없을 경우에는 랜덤 브랜드 1개에 대해 weight=1.0 부여 → cold start 최소 대응</li>
 </ul>
 
 행동 유형 | 설명 | 가중치
 -- | -- | --
-온보딩 방문 브랜드 | 사용자가 직접 방문했다고 응답한 브랜드 | 3.0
-온보딩 관심 브랜드 | 관심 있다고 선택한 브랜드 | 2.0
-즐겨찾기 / 바코드 이용 | 앱에서 실질적으로 사용한 브랜드 | 2.5~3.0
-지도 마커 클릭 | 단순 탐색 행동 (실제 이용 아님) | 1.0
+관심 브랜드 (INTEREST) | 온보딩에서 선택한 관심 브랜드 | 2.0
+방문 브랜드 (RECENT) | 온보딩에서 선택한 방문 브랜드 | 3.0
+기록 없음 | 아무런 정보도 없는 경우 랜덤 브랜드 선택 | 1.0
 
+<br>
 
+<h2><strong>4-3. 추천 결과 산출 및 응답 방식</strong></h2>
 <ul>
-<li>향후에는 <strong>시간 기반 decay 가중치</strong>, <strong>Context-aware 추천(예: 위치, 시간대)</strong> 등 고도화된 방식도 도입 예정</li>
+<li>학습된 LightFM 모델은 사용자-브랜드 간의 score를 예측</li>
+<li>점수(score)가 높은 브랜드일수록 해당 사용자에게 더 적합한 브랜드로 간주하여 상위 5개 브랜드를 우선 추천 후보군으로 선정</li>
 </ul>
-<h3><strong>5-3. 실시간 사용자 평가 반영 구조</strong></h3>
-<ul>
-<li>사용자가 싫어요(제외)를 누르면, 그 즉시 서버에 EXCLUDE 상태로 저장되고,</li>
-<li>이후 <strong>동일 요청 내에서 추천 API가 다시 실행</strong>되며, EXCLUDE 브랜드를 제거한 추천 결과가 생성됩니다.</li>
-<li>이 추천 리스트는 <strong>지연 없이 프론트엔드에 즉시 반영</strong>되어 사용자가 곧바로 반영된 결과를 확인할 수 있습니다.</li>
-<li>기존에는 추천이 배치로 동작하여 사용자의 행동 로그 등에 대한 재추천 및 반영이 배치마다 시간이 걸렸다면, 지금은 <strong>즉각적인 유저 참여 → 즉각적인 개인화 추천</strong>의 흐름이 완성되었습니다.</li>
-<li>이는 단순한 배치 추천 시스템을 넘어선 <strong>실시간 반응형 추천 UX 구현</strong>이며, 기술적으로도 시스템 반응성과 유저 만족도를 크게 향상시킨 핵심 기능입니다.</li>
-</ul>
-<h3><strong>5-4. 배치 vs 실시간 추천 API 충돌 방지</strong></h3>
-<ul>
-<li>일반적인 추천은 Python 기반의 <strong>LightFM 모델을 활용한 배치 작업</strong>을 통해 주기적으로 계산되며, 추천 결과는 recommendation 테이블에 저장됩니다.</li>
-<li>사용자가 <strong>싫어요(Exclude)</strong> 등의 피드백을 남기면, <strong>배치 추천 결과는 무시</strong>되고, 해당 사용자의 상태를 반영한 <strong>실시간 추천 API</strong>가 호출되어 최신화된 결과를 제공합니다.</li>
-<li>이때, 추천 시스템의 구현은 Python(FastAPI)로 작성되어 있으나, <strong>실시간 API 호출은 Spring 서버를 통해 중계</strong>되며, 직접적인 Python 추천 API 노출을 방지합니다.
-<ul>
-<li><strong>보안 및 코드 은닉 목적</strong></li>
-<li>추천 호출 로직의 통합 관리</li>
-<li>인증/인가, 토큰 처리 등의 부가 처리 일원화</li>
-</ul>
-</li>
-</ul>
-<!-- notionvc: be4b1eb8-8554-48e5-89d0-361747201e12 -->
+<img width="1200" height="460" alt="Image" src="https://github.com/user-attachments/assets/22f8850f-d6be-411e-ac7d-f046014db90c" />
+
+<br>
+
+- 프론트엔드 UX 정책에 따라 상위 최대 3개 브랜드만 사용자에게 노출
+
+<img width="330" height="600" alt="Image" src="https://github.com/user-attachments/assets/f2badaa2-8d46-4395-a9e7-1cd031b036be" />
+
+---
+
+# 5. 기능적 차별화 전략
+## **5-1. 사용자 의견 반영 및 실시간 재추천 제공**
+### 1. 사용자 행동
+
+- 사용자가 추천 결과에 대해 불만족(싫어요)을 표현하면, 해당 브랜드는 이후 추천 알고리즘의 학습/예측 대상에서 제거
+
+<img width="451" height="772" alt="Image" src="https://github.com/user-attachments/assets/7505123f-2707-4132-85b6-8a2e9177cc29" />
+
+<img width="457" height="772" alt="Image" src="https://github.com/user-attachments/assets/02ac448d-67e3-4b9d-a742-ba4b38126633" />
+
+<img width="655" height="764" alt="Image" src="https://github.com/user-attachments/assets/5deb1d87-42fb-471e-864c-72ce4322221e" />
+
+<img width="451" height="771" alt="Image" src="https://github.com/user-attachments/assets/36e48809-f4de-4db3-b421-6ce816ec08fb" />
+
+<br>
+
+### 2. 시스템 처리
+
+- EXCLUDE 상태는 DB 내 recommendation_base_data 테이블에 저장
+    
+<img width="1064" height="111" alt="Image" src="https://github.com/user-attachments/assets/94cf0d2e-d208-43ad-8bfb-530e90f04ce0" />
+    
+- 이는 단순히 가중치를 낮추는 방식이 아닌, 추천 리스트에서 완전히 제외하여 협업 필터링 기반 모델의 한계(비슷한 유저 때문에 다시 추천됨)를 보완
+
+<br>
+
+### 3. 결과 : 실시간 개인화 추천 반영
+
+- 기존: 추천이 배치로 동작하여 사용자의 행동 로그 등에 대한 재추천 및 반영이 배치마다 시간이 걸림
+- 현재: 유저 행동에 대한 즉각적인 추천 재실행 및 결과 제공 **→ 즉각적인 피드백 기반 개인화 추천 경험 제공**
+
+<img width="1068" height="318" alt="Image" src="https://github.com/user-attachments/assets/6b53a84f-bf3f-40bf-a820-12010acc2303" />
