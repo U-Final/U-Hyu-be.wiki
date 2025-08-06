@@ -200,8 +200,6 @@ Feature 종류 | Prefix 예시 | 가중치
 
 ### 1. 사용자 행동
 
-<br>
-
 (1) 사용자가 추천 받은 제휴처에 대해 불만족(싫어요)를 표현
 
 <img width="360" height="650" alt="Image" src="https://github.com/user-attachments/assets/7505123f-2707-4132-85b6-8a2e9177cc29" />
