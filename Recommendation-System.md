@@ -197,13 +197,25 @@ Feature 종류 | Prefix 예시 | 가중치
 
 - 사용자가 추천 결과에 대해 불만족(싫어요)을 표현하면, 해당 브랜드는 이후 추천 알고리즘의 학습/예측 대상에서 제거
 
-<img width="451" height="772" alt="Image" src="https://github.com/user-attachments/assets/7505123f-2707-4132-85b6-8a2e9177cc29" />
+<br>
 
-<img width="457" height="772" alt="Image" src="https://github.com/user-attachments/assets/02ac448d-67e3-4b9d-a742-ba4b38126633" />
+(1) 사용자가 추천 받은 제휴처에 대해 불만족(싫어요)를 표현합니다.
 
-<img width="655" height="764" alt="Image" src="https://github.com/user-attachments/assets/5deb1d87-42fb-471e-864c-72ce4322221e" />
+<img width="350" height="650" alt="Image" src="https://github.com/user-attachments/assets/7505123f-2707-4132-85b6-8a2e9177cc29" />
 
-<img width="451" height="771" alt="Image" src="https://github.com/user-attachments/assets/36e48809-f4de-4db3-b421-6ce816ec08fb" />
+<img width="350" height="650" alt="Image" src="https://github.com/user-attachments/assets/02ac448d-67e3-4b9d-a742-ba4b38126633" />
+
+<br>
+
+(2) 즉시 새로운 추천이 재공되고
+
+<img width="500" height="650" alt="Image" src="https://github.com/user-attachments/assets/5deb1d87-42fb-471e-864c-72ce4322221e" />
+
+<br>
+
+(3) 사용자는 즉시 싫어요 한 브랜드를 제외한 또 다른 제휴처를 추천받게 됩니다.
+
+<img width="350" height="650" alt="Image" src="https://github.com/user-attachments/assets/36e48809-f4de-4db3-b421-6ce816ec08fb" />
 
 <br>
 
