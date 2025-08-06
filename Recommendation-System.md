@@ -181,7 +181,7 @@ Feature 종류 | Prefix 예시 | 가중치
 <li>학습된 LightFM 모델은 사용자-브랜드 간의 score를 예측</li>
 <li>점수(score)가 높은 브랜드일수록 해당 사용자에게 더 적합한 브랜드로 간주하여 상위 5개 브랜드를 우선 추천 후보군으로 선정</li>
 </ul>
-<img width="1200" height="460" alt="Image" src="https://github.com/user-attachments/assets/22f8850f-d6be-411e-ac7d-f046014db90c" />
+<img width="1200" height="455" alt="Image" src="https://github.com/user-attachments/assets/22f8850f-d6be-411e-ac7d-f046014db90c" />
 
 <br>
 
@@ -223,7 +223,7 @@ Feature 종류 | Prefix 예시 | 가중치
 
 - EXCLUDE 상태는 DB 내 recommendation_base_data 테이블에 저장
     
-<img width="1064" height="105" alt="Image" src="https://github.com/user-attachments/assets/94cf0d2e-d208-43ad-8bfb-530e90f04ce0" />
+<img width="1064" height="100" alt="Image" src="https://github.com/user-attachments/assets/94cf0d2e-d208-43ad-8bfb-530e90f04ce0" />
     
 - 이는 단순히 가중치를 낮추는 방식이 아닌, 추천 리스트에서 완전히 제외하여 협업 필터링 기반 모델의 한계(비슷한 유저 때문에 다시 추천됨)를 보완
 
@@ -234,4 +234,4 @@ Feature 종류 | Prefix 예시 | 가중치
 - 기존: 추천이 배치로 동작하여 사용자의 행동 로그 등에 대한 재추천 및 반영이 배치마다 시간이 걸림
 - 현재: 유저 행동에 대한 즉각적인 추천 재실행 및 결과 제공 **→ 즉각적인 피드백 기반 개인화 추천 경험 제공**
 
-<img width="1068" height="310" alt="Image" src="https://github.com/user-attachments/assets/6b53a84f-bf3f-40bf-a820-12010acc2303" />
+<img width="1068" height="305" alt="Image" src="https://github.com/user-attachments/assets/6b53a84f-bf3f-40bf-a820-12010acc2303" />
