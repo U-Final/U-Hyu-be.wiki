@@ -7,9 +7,8 @@
 
 # 1. 배경
 
-앞의 (1)번 포스팅에서 조회 성능을 향상시킨 저는 전체 쿼리, 즉 U-HYU의 서비스 로직에서의 성능의 향상을 확인해 보고자 전체 쿼리에 대한 Execution Time을 측정하였습니다.
 
-이때 다음과 같은 문제가 발생하였습니다.
+(1)번 포스팅 이후에 다음과 같은 문제가 발생하였습니다.
 
 <br></br>   
 
@@ -22,66 +21,17 @@
 
 <br></br>  
 
-> ⭐️ 앞선 (1)번 포스팅을 적용하지 않은 초기 상태 쿼리와 로직의 Execution Time에 비해 (평균 301ms -> 평균 41ms) 으로 7.5배 감소하였습니다.**
+### ⭐️ 결과
+> 앞선 (1)번 포스팅을 적용하지 않은 초기 상태 쿼리와 로직의 Execution Time에 비해 (평균 301ms -> 평균 41ms) 으로 7.5배 감소하였습니다.**
 
 <br></br>  
 
 # 2. 문제 상황
-<br></br>  
-## 2-1. 현재 로직 및 쿼리
+
+## 2-1. 기존 쿼리(ST_DWithin+ST_Transfrom 방식)
 
 ```java
-@Repository
-@RequiredArgsConstructor
-public class StoreRepositoryCustomImpl implements StoreRepositoryCustom {
-
-    private final JPAQueryFactory queryFactory;
-
-    private final QStore store = QStore.store;
-    private final QBrand brand = QBrand.brand;
-    private final QCategory category = QCategory.category;
-    private final QBenefit benefit = QBenefit.benefit;
-
-    private Predicate withinRadius(double lat, double lon, double radius) {
-        return Expressions.booleanTemplate(
-                "cast(ST_DWithin(" +
-                        "ST_Transform({0}, 3857), " +
-                        "ST_Transform(ST_SetSRID(ST_MakePoint({1}, {2}), 4326), 3857), " +
-                        "{3}) as boolean)",
-                store.geom, lon, lat, radius
-        );
-    }
-
-    private JPAQuery<Store> baseStoreQuery() {
-        return queryFactory
-                .selectFrom(store)
-                .leftJoin(store.brand, brand).fetchJoin()
-                .leftJoin(brand.category, category).fetchJoin()
-                .leftJoin(brand.benefits, benefit).fetchJoin()
-                .distinct();
-    }
-
-    @Override
-    public List<Store> findStoresByFilters(Double lat, Double lon, Double radius, String categoryName, String brandName) {
-        BooleanBuilder builder = new BooleanBuilder();
-
-        builder.and(withinRadius(lat, lon, radius));
-
-        if (categoryName != null && !categoryName.isBlank()) {
-            builder.and(category.categoryName.containsIgnoreCase(categoryName));
-        }
-
-        if (brandName != null && !brandName.isBlank()) {
-            builder.and(brand.brandName.containsIgnoreCase(brandName));
-        }
-
-        return baseStoreQuery()
-                .where(builder)
-                .fetch();
-    }
-```
-
-```sql
+// 최종 쿼리 예시(서울역, 20KM)
 SELECT DISTINCT s.*
 FROM store s
          LEFT JOIN brands b ON s.brand_id = b.id
@@ -92,9 +42,96 @@ WHERE ST_DWithin(ST_Transform(geom, 3857),
                  20000);
 ```
 
-- 현재 store, brands, categorie, benefit 테이블을 전부 JOIN해서 
+<br></br>  
 
-<img width="1357" height="649" alt="image" src="https://github.com/user-attachments/assets/807b7577-593d-40b3-8fce-cf972f057e0a" />
+### 📊 EXPLAIN ANALYZE 결과
+<img width="1299" height="568" alt="image" src="https://github.com/user-attachments/assets/ee8e78ad-7513-4231-b76b-5a8f4ddfe047" />
+
+
+<br></br>  
+
+**🔥 1. 조인 구조의 문제**
+- store ↔ brands, brands ↔ categories 는 각각 1:1 관계로 조인 시 row 수가 증가하지 않음.
+
+- 그러나 brand ↔ benefit 은 1:N 관계로, 하나의 브랜드에 3개의 혜택이 매핑되어 있음.
+
+- 이로 인해서 Rows Removed by Join Filter의 값이 242304, 12714480와 같이 JOIN연산에서 엄청나게 많은 ROW가 만들어지고 필터링 되고 있음을 볼 수 있음.
+
+<br></br>  
+
+**🔥 2. DISTINCT로 인한 성능 비용**
+- 중복된 row를 제거하고 Store하나만 반환하기 위해서 위해 DISTINCT 연산이 필요함.
+
+- PostgreSQL은 이를 위해 정렬(Sort) 을 수행하며, 이 경우 Incremental Sort가 선택됨.
+
+- 정렬은 메모리를 소모하고, 추가적인 계산 비용이 발생함.
+
+<br></br>  
+
+**🔥 3. Store를 반환하기 때문에 MapRes.from()에서의 추가연산**
+```java 
+public static MapRes from(Store store, @Nullable User user) {
+        Brand brand = store.getBrand();
+        Category category = brand.getCategory();
+
+        Grade grade = (user != null) ? user.getGrade() : Grade.GOOD;
+        String benefit = brand.getBenefitDescriptionByGradeOrDefault(grade);
+
+        return new MapRes(
+                store.getId(),
+                store.getName(),
+                category.getCategoryName(),
+                store.getAddrDetail(),
+                benefit,
+                brand.getLogoImage(),
+                brand.getBrandName(),
+                brand.getId(),
+                store.getGeom().getY(),
+                store.getGeom().getX()
+        );
+}
+```
+- 위와 같이 from() 메서드에서 추가적으로 brands와 categories, benefit 테이블을 참조함
+
+- 전부 한번의 쿼리로 해결할 수 있음!
+
+<br></br>  
+
+
+### 2-2. 앞선 최적화 적용버전(ST_DWithin+degree변환 방식)
+
+```sql
+EXPLAIN ANALYZE
+SELECT DISTINCT s.*
+FROM store s
+         LEFT JOIN brands b ON s.brand_id = b.id
+         LEFT JOIN categories c ON b.category_id = c.id
+         LEFT JOIN benefit be ON be.brand_id = b.id
+WHERE CAST(ST_DWithin(s.geom, ST_SetSRID(ST_MakePoint(126.96945514525835, 37.55389287645591), 4326),0.22664545135626585) AS boolean);
+```
+
+<br></br>  
+
+### 📊 EXPLAIN ANALYZE 결과
+<img width="1356" height="675" alt="image" src="https://github.com/user-attachments/assets/92dc6665-a5e2-43e5-8633-88b20733780c" />
+
+<br></br>  
+
+- 앞서 언급한 JOIN 문제와 인덱스를 타지 않는 문제로 굉장히 성능이 안좋은 것을 확인할 수 있음.
+
+
+<br></br>  
+<br></br>  
+
+> 💡 따라서 benefits 테이블에 대한 JOIN 전략을 수정하고, 인덱스를 탈 수 있도록 수정하면 성능이 개선될 것이라고 확신했습니다.
+
+<br></br>  
+
+# 3. 최적화 방안
+
+
+
+
 
 
 
