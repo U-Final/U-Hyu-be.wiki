@@ -201,21 +201,21 @@ Feature 종류 | Prefix 예시 | 가중치
 
 (1) 사용자가 추천 받은 제휴처에 대해 불만족(싫어요)를 표현합니다.
 
-<img width="350" height="650" alt="Image" src="https://github.com/user-attachments/assets/7505123f-2707-4132-85b6-8a2e9177cc29" />
+<img width="360" height="650" alt="Image" src="https://github.com/user-attachments/assets/7505123f-2707-4132-85b6-8a2e9177cc29" />
 
-<img width="350" height="650" alt="Image" src="https://github.com/user-attachments/assets/02ac448d-67e3-4b9d-a742-ba4b38126633" />
+<img width="360" height="650" alt="Image" src="https://github.com/user-attachments/assets/02ac448d-67e3-4b9d-a742-ba4b38126633" />
 
 <br>
 
 (2) 즉시 새로운 추천이 재공되고
 
-<img width="500" height="650" alt="Image" src="https://github.com/user-attachments/assets/5deb1d87-42fb-471e-864c-72ce4322221e" />
+<img width="510" height="650" alt="Image" src="https://github.com/user-attachments/assets/5deb1d87-42fb-471e-864c-72ce4322221e" />
 
 <br>
 
 (3) 사용자는 즉시 싫어요 한 브랜드를 제외한 또 다른 제휴처를 추천받게 됩니다.
 
-<img width="350" height="650" alt="Image" src="https://github.com/user-attachments/assets/36e48809-f4de-4db3-b421-6ce816ec08fb" />
+<img width="360" height="650" alt="Image" src="https://github.com/user-attachments/assets/36e48809-f4de-4db3-b421-6ce816ec08fb" />
 
 <br>
 
@@ -223,7 +223,7 @@ Feature 종류 | Prefix 예시 | 가중치
 
 - EXCLUDE 상태는 DB 내 recommendation_base_data 테이블에 저장
     
-<img width="1064" height="95" alt="Image" src="https://github.com/user-attachments/assets/94cf0d2e-d208-43ad-8bfb-530e90f04ce0" />
+<img width="1064" height="105" alt="Image" src="https://github.com/user-attachments/assets/94cf0d2e-d208-43ad-8bfb-530e90f04ce0" />
     
 - 이는 단순히 가중치를 낮추는 방식이 아닌, 추천 리스트에서 완전히 제외하여 협업 필터링 기반 모델의 한계(비슷한 유저 때문에 다시 추천됨)를 보완
 
@@ -234,4 +234,4 @@ Feature 종류 | Prefix 예시 | 가중치
 - 기존: 추천이 배치로 동작하여 사용자의 행동 로그 등에 대한 재추천 및 반영이 배치마다 시간이 걸림
 - 현재: 유저 행동에 대한 즉각적인 추천 재실행 및 결과 제공 **→ 즉각적인 피드백 기반 개인화 추천 경험 제공**
 
-<img width="1068" height="300" alt="Image" src="https://github.com/user-attachments/assets/6b53a84f-bf3f-40bf-a820-12010acc2303" />
+<img width="1068" height="310" alt="Image" src="https://github.com/user-attachments/assets/6b53a84f-bf3f-40bf-a820-12010acc2303" />
