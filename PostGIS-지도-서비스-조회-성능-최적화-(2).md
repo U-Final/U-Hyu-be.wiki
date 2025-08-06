@@ -127,9 +127,88 @@ WHERE CAST(ST_DWithin(s.geom, ST_SetSRID(ST_MakePoint(126.96945514525835, 37.553
 
 <br></br>  
 
-# 3. 최적화 방안
+# 3. 성능 최적화
 
+## ✅ 방법1. Store 반환 → MapRes DTO 직접 매핑
+### 🔍 문제
 
+- 기존에는 store 엔티티를 그대로 반환한 후, 서비스 계층에서 MapRes.from(store)를 호출하며
+
+- 내부적으로 brand, category, benefit 등 연관 객체에 계속 접근함 (Lazy Loading or N+1 발생 가능).
+
+<br></br>
+### ✅ 해결 전략
+
+- 애초에 쿼리 결과를 MapRes 형태로 필요한 필드만 직접 조회하면, 불필요한 로딩과 자바단 연산이 줄어듦.
+
+```java
+@Override
+    public List<MapRes> findStoresByFilters(Double lat, Double lon, Double radius, String categoryName, String brandName) {
+        ...
+
+        // ✅ DTO로 바로 Projection
+        return queryFactory
+                .select(constructor(MapRes.class,
+                        store.id,
+                        store.name,
+                        category.categoryName,
+                        store.addrDetail,
+                        benefitSubQuery,
+                        brand.logoImage,
+                        brand.brandName,
+                        brand.id,
+                        Expressions.numberTemplate(Double.class, "ST_Y({0})", store.geom),
+                        Expressions.numberTemplate(Double.class, "ST_X({0})", store.geom)
+                ))
+                .from(store)
+                .leftJoin(store.brand, brand)
+                .leftJoin(brand.category, category)
+                .where(builder)
+                .fetch();
+    }
+```
+
+<br></br>
+
+## ✅ 방법2. benefit 테이블 LEFT JOIN → 서브쿼리로 대체
+### 🔍 문제
+- 기존에는 benefit 테이블을 LEFT JOIN하여 모든 혜택을 가져왔기 때문에, 브랜드별 혜택이 여러 개면 조인 시 Row 수가 폭증하고,
+
+- 그로 인해 불필요한 메모리 사용과 정렬, 중복 제거(DISTINCT) 연산이 뒤따름.
+
+<br></br>
+### ✅ 해결 전략
+- MapRes.from()에서 사용하는 등급별 혜택(예: GOOD 등급)은 brand_id + grade 조건으로 단일 값을 조회하므로,
+
+- JOIN 대신 서브쿼리로 처리하면 불필요한 Row 폭증 없이 필요한 값만 조회 가능.
+
+### 적용 쿼리 예시
+```java
+SELECT
+    s.id,
+    s.name,
+    s.addr_detail,
+    s.geom,
+    b.id AS brand_id,
+    b.brand_name,
+    b.logo_image,
+    c.category_name,
+    (
+        SELECT be.description
+        FROM benefit be
+        WHERE be.brand_id = b.id
+          AND be.grade = 'GOOD'
+        LIMIT 1
+    ) AS benefit_description
+FROM store s
+         LEFT JOIN brands b ON s.brand_id = b.id
+         LEFT JOIN categories c ON b.category_id = c.id
+WHERE ST_DWithin(
+          s.geom,
+          ST_SetSRID(ST_MakePoint(126.96945514525835, 37.55389287645591), 4326),
+          0.22664545135626585
+      );
+```
 
 
 
