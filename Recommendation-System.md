@@ -9,6 +9,8 @@
 
 ## **2-1. LightFM 이란?**
 
+> LightFM에 대한 자세한 설명은? : [LightFM 설명](https://greeksharifa.github.io/machine_learning/2020/06/01/LightFM/)게시글을 참고해주세요!
+
 - LightFM은 사용자와 아이템 간의 상호작용(interaction)을 학습하여 추천을 수행하는 하이브리드 추천 시스템 알고리즘
 - Matrix Factorization(사용자-아이템 상호작용 행렬) 기반 및 협업 필터링(CF) + 콘텐츠 기반 추천(Content-based) 방식을 모두 지원하는 것이 특징
     - Collaborative Filtering (CF):
