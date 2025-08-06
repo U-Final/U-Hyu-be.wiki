@@ -106,7 +106,7 @@ private Predicate withinRadius(double lat, double lon, double radius) {
 <br></br>
 <h1>3. 성능 최적화</h1>
 <br></br>
-<h3>방법 1. 반경 조회 방식 수정</h3>
+<h3>✅ 방법 1. 반경 조회 방식 수정</h3>
 
 ```java
 private Predicate withinRadius(double lat, double lon, double radiusInMeters) {
@@ -130,7 +130,7 @@ private Predicate withinRadius(double lat, double lon, double radiusInMeters) {
 
 <br></br>
 
-<h3>방법 2. GiST 인덱스 사용</h3>
+<h3>✅ 방법 2. GiST 인덱스 사용</h3>
 
 ```java
 CREATE INDEX idx_store_geom ON store USING GIST (geom);
