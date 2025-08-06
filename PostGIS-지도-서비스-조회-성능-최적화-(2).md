@@ -80,6 +80,8 @@ public class StoreRepositoryCustomImpl implements StoreRepositoryCustom {
                 .fetch();
     }
 ```
+
+```sql
 SELECT DISTINCT s.*
 FROM store s
          LEFT JOIN brands b ON s.brand_id = b.id
@@ -89,6 +91,7 @@ WHERE ST_DWithin(ST_Transform(geom, 3857),
                  ST_Transform(ST_SetSRID(ST_MakePoint(126.96945514525835, 37.55389287645591), 4326), 3857),
                  20000);
 ```
+
 - 현재 store, brands, categorie, benefit 테이블을 전부 JOIN해서 
 
 <img width="1357" height="649" alt="image" src="https://github.com/user-attachments/assets/807b7577-593d-40b3-8fce-cf972f057e0a" />
