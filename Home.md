@@ -25,5 +25,5 @@ Wiki 문서는 계속 업데이트됩니다~
 
 ### 📊 통계 기능 관련
 
-- [통계 시스템 조회 성능 개선 (1)][(https://github.com/U-Final/U-Hyu-be/wiki/%ED%86%B5%EA%B3%84-%ED%85%8C%EC%9D%B4%EB%B8%94-%EC%B6%94%EA%B0%80-%EB%B0%8F-%EC%BF%BC%EB%A6%AC-%EA%B0%9C%EC%84%A0)](https://github.com/U-Final/U-Hyu-be/wiki/%ED%86%B5%EA%B3%84-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EC%A1%B0%ED%9A%8C-%EC%84%B1%EB%8A%A5-%EA%B0%9C%EC%84%A0-(1))
-- [통계 시스템 조회 성능 개선 (2)][(https://github.com/U-Final/U-Hyu-be/wiki/%ED%86%B5%EA%B3%84-%ED%85%8C%EC%9D%B4%EB%B8%94-%EC%B6%94%EA%B0%80-%EB%B0%8F-%EC%BF%BC%EB%A6%AC-%EA%B0%9C%EC%84%A0)](https://github.com/U-Final/U-Hyu-be/wiki/%ED%86%B5%EA%B3%84-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EC%A1%B0%ED%9A%8C-%EC%84%B1%EB%8A%A5-%EA%B0%9C%EC%84%A0-(1))
+- [통계 시스템 조회 성능 개선 (1)](https://github.com/U-Final/U-Hyu-be/wiki/%ED%86%B5%EA%B3%84-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EC%A1%B0%ED%9A%8C-%EC%84%B1%EB%8A%A5-%EA%B0%9C%EC%84%A0-(1))
+- [통계 시스템 조회 성능 개선 (2)](https://github.com/U-Final/U-Hyu-be/wiki/%ED%86%B5%EA%B3%84-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EC%A1%B0%ED%9A%8C-%EC%84%B1%EB%8A%A5-%EA%B0%9C%EC%84%A0-(1))
