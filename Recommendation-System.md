@@ -201,7 +201,7 @@ Feature 종류 | Prefix 예시 | 가중치
 
 <br>
 
-(1) 사용자가 추천 받은 제휴처에 대해 불만족(싫어요)를 표현합니다.
+(1) 사용자가 추천 받은 제휴처에 대해 불만족(싫어요)를 표현
 
 <img width="360" height="650" alt="Image" src="https://github.com/user-attachments/assets/7505123f-2707-4132-85b6-8a2e9177cc29" />
 
@@ -209,13 +209,13 @@ Feature 종류 | Prefix 예시 | 가중치
 
 <br>
 
-(2) 즉시 새로운 추천이 재공되고
+(2) 즉시 추천 알고리즘 재실행
 
 <img width="510" height="650" alt="Image" src="https://github.com/user-attachments/assets/5deb1d87-42fb-471e-864c-72ce4322221e" />
 
 <br>
 
-(3) 사용자는 즉시 싫어요 한 브랜드를 제외한 또 다른 제휴처를 추천받게 됩니다.
+(3) 사용자에게 즉시 "싫어요"한 브랜드를 제외한 또 다른 제휴처를 추천
 
 <img width="360" height="650" alt="Image" src="https://github.com/user-attachments/assets/36e48809-f4de-4db3-b421-6ce816ec08fb" />
 
