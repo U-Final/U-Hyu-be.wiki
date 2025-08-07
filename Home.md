@@ -8,8 +8,6 @@ Wiki 문서는 계속 업데이트됩니다~
 
 # 목차
 
-### 협업
-
 ### 🧩 Database 관련
 
 - [데이터 모델링 및 추천 시스템 설계 고민](https://github.com/U-Final/U-Hyu-be/wiki/%EB%8D%B0%EC%9D%B4%ED%84%B0-%EB%AA%A8%EB%8D%B8%EB%A7%81-%EB%B0%8F-%EC%B6%94%EC%B2%9C-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EC%84%A4%EA%B3%84-%EA%B3%A0%EB%AF%BC)
