@@ -121,7 +121,7 @@ private Predicate withinRadius(double lat, double lon, double radiusInMeters) {
     }
 ```
 <ul>
-<li>기존의 미터(m) 단위인 radius에 맞추기 위해서 ST_Transform 사용이 아닌 radius를 4326 좌표게로 변환.
+<li>기존의 미터(m) 단위인 radius에 맞추기 위해서 ST_Transform 사용이 아닌 radius를 4326 좌표계로 변환.
 <ul>
 <li><strong>이에 따라 유클리디안 거리 계산으로 처리 가능</strong></li>
 </ul>
