@@ -1,5 +1,8 @@
 <h1>1. 배경</h1>
-<img width="500" height="600" alt="image" src="https://github.com/user-attachments/assets/0cba0756-ce63-4cef-8e83-4586f70ba3ce" />
+<img width="400" height="500" alt="image" src="https://github.com/user-attachments/assets/0cba0756-ce63-4cef-8e83-4586f70ba3ce" />
+
+<br></br>
+
 <ul>
 <li><strong>지도 서비스를 출시한 후 지도의 제휴처 조회 API의 응답이 지연되는 현상이 발생하였습니다.</strong>
 <ul>
@@ -13,7 +16,6 @@
 > <p><strong>⭐ 이번 쿼리 성능 최적화를 실행시간이 4배 감소(22.3ms->4.8ms)하는 경험을 하여서 공유하게 되었습니다.</strong></p>
 <br></br>
 
-<br></br>
 
 <h1>2. 기존 방식의 문제점</h1>
 <br></br>
@@ -93,7 +95,7 @@ private Predicate withinRadius(double lat, double lon, double radius) {
 </li>
 </ul>
 <br></br>
-<p>그러나 두번째 방법은 오히려 연산시간이 긴 구면거리(Haversine) 계산을 수행하기 때문에,</p>
+<p>🔥 그러나 두번째 방법은 오히려 연산시간이 긴 구면거리(Haversine) 계산을 수행하기 때문에,</p>
 <p>ST_Transform을 통해서 단순한 유클리디안 거리 계산은 연산시간이 빨라서 오히려 첫번째 방법이 속도가 빨랐습니다.</p>
   
 <br></br>
