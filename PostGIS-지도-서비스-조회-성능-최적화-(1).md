@@ -151,6 +151,7 @@ CREATE INDEX idx_store_geom ON store USING GIST (geom);
 <img width="1162" height="534" alt="image" src="https://github.com/user-attachments/assets/1ebf00d8-b860-44e0-9a81-c0b1fb4c65d6" />
 
 <ul>
+<li>
 <p>Bitmap Heap Scan on store → <code>인덱스</code> 타는 중</p>
 </li>
 <li>
