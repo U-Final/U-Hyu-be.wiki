@@ -137,7 +137,7 @@ WHERE CAST(ST_DWithin(s.geom, ST_SetSRID(ST_MakePoint(126.96945514525835, 37.553
 - 내부적으로 brand, category, benefit 등 연관 객체에 계속 접근함 (Lazy Loading or N+1 발생 가능).
 
 <br></br>
-### ✅ 해결 전략
+### 💡 해결 전략
 
 - 애초에 쿼리 결과를 MapRes 형태로 필요한 필드만 직접 조회하면, 불필요한 로딩과 자바단 연산이 줄어듦.
 
@@ -146,7 +146,7 @@ WHERE CAST(ST_DWithin(s.geom, ST_SetSRID(ST_MakePoint(126.96945514525835, 37.553
     public List<MapRes> findStoresByFilters(Double lat, Double lon, Double radius, String categoryName, String brandName) {
         ...
 
-        // ✅ DTO로 바로 Projection
+        // 💡 DTO로 바로 Projection
         return queryFactory
                 .select(constructor(MapRes.class,
                         store.id,
@@ -177,7 +177,7 @@ WHERE CAST(ST_DWithin(s.geom, ST_SetSRID(ST_MakePoint(126.96945514525835, 37.553
 - 그로 인해 불필요한 메모리 사용과 정렬, 중복 제거(DISTINCT) 연산이 뒤따름.
 
 <br></br>
-### ✅ 해결 전략
+### 💡 해결 전략
 - MapRes.from()에서 사용하는 등급별 혜택(예: GOOD 등급)은 brand_id + grade 조건으로 단일 값을 조회하므로,
 
 - JOIN 대신 서브쿼리로 처리하면 불필요한 Row 폭증 없이 필요한 값만 조회 가능.
@@ -209,8 +209,61 @@ WHERE ST_DWithin(
           0.22664545135626585
       );
 ```
+<br></br>
+
+## ✅ 방법2. 복합 인덱스 생성
+### 🔍 문제
+- 서브쿼리에서 brand_id, grade 조건을 통해 혜택을 조회할 때, 인덱스가 없으면 benefit 테이블을 전체 순회(Seq Scan) 해야 함.
+
+- 서브쿼리는 store 수만큼 반복되므로 (ex. 6,000회 이상), 순회 비용이 급증.
+
+<br></br>
+### 💡 해결 전략
+```sql
+CREATE INDEX idx_benefit_brand_grade ON benefit(brand_id, grade);
+```
+
+- benefit(brand_id, grade) 복합 인덱스를 생성하면 Index Scan으로 빠르게 조회 가능
+
+<br></br>
+
+# 4. 최종 성능 비교 요약
+## 4-1. 최종 성능
+### 📊 EXPLAIN ANALYZE 결과
+<img width="1207" height="483" alt="image" src="https://github.com/user-attachments/assets/3baf8749-c550-426f-9cc7-c9f07b6c6f14" />
+
+<br></br> 
+
+- store.geom에 대해 PostGIS ST_DWithin + idx_store_geom (GiST) 인덱스 사용
+
+- benefit는 서브쿼리 + (brand_id, grade) 인덱스 활용 → Index Scan
+
+- Nested Loop 방식 유지하지만, 불필요한 조인 Row 폭발 없음 😀
+
+- DISTINCT, Sort, Rows Removed by Join Filter 없음(benefit 테이블은 JOIN하지 않고, 서브쿼리로 단일 조회하기 때문에)
 
 
 
+<br></br> 
+## 4-2. 결과 요약
 
+항목 | 최적화 전 | 최적화 후
+-- | -- | --
+평균 실행 시간(서울역, 20km반경) | 약 301ms | 약 41ms
+Rows Removed by Join Filter | 127만건 이상 | 0건(서브쿼리로 처리)
+정렬 비용 | 메모리 3924KB 사용 | 대부분 제거(중복이 없기 때문에 정렬이 없음)
+전체 스캔/필터링 | Full JOIN 후 Filter | 인덱스 기반 선별 조회
+서비스 계층 연산 | .from() 호출 내부에서 연산 | DB단에서 DTO 완성
+
+<br></br> 
+
+> 😅 이번 (1), (2)의 성능 최적화 과정을 통해서 깨달은 바는 다음 세가지 입니다. 
+> 1. 데이터 베이스 초기 설계의 중요성 
+> 2. 인덱스의 중요성 
+> 3. 외부 모듈이 제공하는 sql 함수 선택의 중요성
+>
+> 지금까지는 값이 잘 넘어오기만 하면 안심했던 저를 반성하게 되면서, 많은 사용자를 대비해서 쿼리 성능을 앞으로는 신경써야겠다는 생각을 하였습니다!
+
+<br></br> 
+<br></br> 
 
