@@ -58,7 +58,7 @@
 
 구성 요소 | 설명
 -- | --
-Interaction Matrix | 사용자-아이템 간의 implicit/explicit 피드백 (예: 클릭, 구매, 좋아요 등)
+Interaction Matrix | 사용자-아이템 간의 행동 로그(매장 마커 클릭, 카테고리 필터 클릭)
 User Features | 사용자의 선호도, 관심사, 프로필 정보(성별, 나이 등) 등
 Item Features | 아이템의 카테고리 등
 
