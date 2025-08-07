@@ -240,4 +240,4 @@ Feature 종류 | Prefix 예시 | 가중치
 <br>
 <br>
 
-> Next : 추천 시스템 성능 평가 및 개선 방향에 대해서는 [추천 시스템(2)](https://github.com/U-Final/U-Hyu-be/wiki/%EC%B6%94%EC%B2%9C-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EC%A0%95%EB%9F%89%C2%B7%EC%A0%95%EC%84%B1-%ED%8F%89%EA%B0%80-%EB%B0%8F-%EA%B0%9C%EC%84%A0-%EB%B0%A9%ED%96%A5-%EB%8F%84%EC%B6%9C) 에 작성하였습니다.
+> Next : 추천 시스템 성능 평가 및 개선 방향 고민에 대해서는 [추천 시스템(2)](https://github.com/U-Final/U-Hyu-be/wiki/%EC%B6%94%EC%B2%9C-%EC%8B%9C%EC%8A%A4%ED%85%9C-(2)-%E2%80%90-%EC%B6%94%EC%B2%9C-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EC%84%B1%EB%8A%A5-%ED%8F%89%EA%B0%80-%EB%B0%8F-%EA%B0%9C%EC%84%A0-%EB%B0%A9%ED%96%A5-%EA%B3%A0%EB%AF%BC) 에 작성하였습니다.
