@@ -60,7 +60,7 @@
 -- | --
 Interaction Matrix | 사용자-아이템 간의 행동 로그(매장 마커 클릭, 카테고리 필터 클릭)
 User Features | 사용자의 선호도, 관심사, 프로필 정보(성별, 나이 등) 등
-Item Features | 아이템의 카테고리 등
+Item Features | 아이템(브랜드)의 카테고리, 매장 타입(온/오프라인)
 
 <br>
 
