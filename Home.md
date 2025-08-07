@@ -21,7 +21,7 @@ Wiki 문서는 계속 업데이트됩니다~
 
 ### 👍 추천 기능 관련
 
-- [Recommendation System](https://github.com/U-Final/U-Hyu-be/wiki/%EC%B6%94%EC%B2%9C-%EC%8B%9C%EC%8A%A4%ED%85%9C(LightFM)-%EB%8F%84%EC%9E%85-%EB%B0%8F-%EC%84%A4%EA%B3%84)
+- [추천 시스템(LightFM) 도입 및 설계](https://github.com/U-Final/U-Hyu-be/wiki/%EC%B6%94%EC%B2%9C-%EC%8B%9C%EC%8A%A4%ED%85%9C(LightFM)-%EB%8F%84%EC%9E%85-%EB%B0%8F-%EC%84%A4%EA%B3%84)
 
 ### 📊 통계 기능 관련
 
