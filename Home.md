@@ -20,6 +20,7 @@ Wiki 문서는 계속 업데이트됩니다~
 ### 👍 추천 기능 관련
 
 - [추천 시스템(LightFM) 도입 및 설계](https://github.com/U-Final/U-Hyu-be/wiki/%EC%B6%94%EC%B2%9C-%EC%8B%9C%EC%8A%A4%ED%85%9C(LightFM)-%EB%8F%84%EC%9E%85-%EB%B0%8F-%EC%84%A4%EA%B3%84)
+- [추천 시스템 정량·정성 평가 및 개선 방향 도출](https://github.com/U-Final/U-Hyu-be/wiki/%EC%B6%94%EC%B2%9C-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EC%A0%95%EB%9F%89%C2%B7%EC%A0%95%EC%84%B1-%ED%8F%89%EA%B0%80-%EB%B0%8F-%EA%B0%9C%EC%84%A0-%EB%B0%A9%ED%96%A5-%EB%8F%84%EC%B6%9C)
 
 ### 📊 통계 기능 관련
 
