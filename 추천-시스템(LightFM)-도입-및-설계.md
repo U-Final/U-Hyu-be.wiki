@@ -236,3 +236,6 @@ Feature 종류 | Prefix 예시 | 가중치
 - 현재: 유저 행동에 대한 즉각적인 추천 재실행 및 결과 제공 **→ 즉각적인 피드백 기반 개인화 추천 경험 제공**
 
 <img width="1068" height="305" alt="Image" src="https://github.com/user-attachments/assets/6b53a84f-bf3f-40bf-a820-12010acc2303" />
+
+
+> Next : 추천 시스템 성능 평가 및 개선 방향에 대해서는 [추천 시스템(2)](https://github.com/U-Final/U-Hyu-be/wiki/%EC%B6%94%EC%B2%9C-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EC%A0%95%EB%9F%89%C2%B7%EC%A0%95%EC%84%B1-%ED%8F%89%EA%B0%80-%EB%B0%8F-%EA%B0%9C%EC%84%A0-%EB%B0%A9%ED%96%A5-%EB%8F%84%EC%B6%9C) 에 작성하였습니다.
