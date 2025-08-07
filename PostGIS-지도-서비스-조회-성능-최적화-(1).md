@@ -176,4 +176,4 @@ ST_DWithin + degree 변환 | ✅ GiST 인덱스 | 4.8ms | 최종 선택
 
 <br></br>
 <br></br>
-<p>다음 포스팅에서는 <strong>조인으로 인해 발생한 카디널리티 폭발 문제를 해결하기 위해</strong>, <strong>혜택(benefit) 정보를 서브쿼리로 분리한 구조 개편</strong>과, 그로 인한 <strong>추가적인 성능 개선</strong>에 대해 공유하겠습니다.</p>
+<p>다음 포스팅에서는 <strong>조인으로 인해 발생한 카디널리티 폭발 문제를 해결하기 위해</strong>, <strong>혜택(benefit) 정보를 서브쿼리로 분리한 쿼리 개선</strong>과, 그로 인한 <strong>추가적인 성능 개선</strong>에 대해 공유하겠습니다.</p>
